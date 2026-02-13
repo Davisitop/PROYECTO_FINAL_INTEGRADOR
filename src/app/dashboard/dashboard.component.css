@@ -185,6 +185,25 @@
   color: #2e5a4d;
 }
 
+.led-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #0f766e;
+  background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.58rem 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(13, 148, 136, 0.25);
+}
+
+.led-toggle-btn:hover {
+  filter: brightness(1.05);
+}
+
 .chart-wrap {
   border-radius: 14px;
   border: 1px solid #ccfbf1;

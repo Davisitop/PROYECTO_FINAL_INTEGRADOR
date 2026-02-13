@@ -1,0 +1,24 @@
+# Archivo de ejemplo para backend en systemd
+# Ruta destino: /etc/systemd/system/ecoriego-backend.service
+
+[Unit]
+Description=ECO RIEGO Backend (Node.js + Express)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/var/www/eco-riego/backend
+ExecStart=/usr/bin/node /var/www/eco-riego/backend/server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+EnvironmentFile=/var/www/eco-riego/backend/.env
+
+# Logs en journalctl
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

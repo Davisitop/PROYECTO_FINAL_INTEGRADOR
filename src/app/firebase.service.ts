@@ -1,5 +1,5 @@
 import { EnvironmentInjector, Injectable, inject, runInInjectionContext } from '@angular/core';
-import { Database, objectVal, ref } from '@angular/fire/database';
+import { Database, objectVal, ref, update } from '@angular/fire/database';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SensorReadings } from './core/models/irrigation.models';
@@ -10,7 +10,7 @@ export class FirebaseService {
   private environmentInjector = inject(EnvironmentInjector);
 
   getSensorData(): Observable<any> {
-    const dataRef = ref(this.database, '/');
+    const dataRef = ref(this.database, '/casa');
     return runInInjectionContext(this.environmentInjector, () => objectVal(dataRef));
   }
 
@@ -18,9 +18,13 @@ export class FirebaseService {
     return this.getSensorData().pipe(map((snapshot) => this.normalizeSensorPayload(snapshot)));
   }
 
+  updateActiveProfileControl(patch: Record<string, unknown>): Promise<void> {
+    const profileRef = ref(this.database, '/control/active_profile');
+    return runInInjectionContext(this.environmentInjector, () => update(profileRef, patch));
+  }
+
   private normalizeSensorPayload(snapshot: unknown): SensorReadings {
-    const root = (snapshot ?? {}) as Record<string, unknown>;
-    const casa = (root['casa'] ?? root) as Record<string, unknown>;
+    const casa = (snapshot ?? {}) as Record<string, unknown>;
 
     const humiditySoil = this.readNumber(casa, [
       'humedad_suelo',
@@ -28,6 +32,8 @@ export class FirebaseService {
       'soil_humidity',
       'soilMoisture'
     ]);
+    const fanKeys = ['ventilador', 'fan', 'fan_active', 'fanOn'];
+    const fanReported = fanKeys.some((key) => casa[key] != null);
 
     const powerLedLevel = this.readNumber(casa, ['potencia_led', 'power_led', 'ledPower', 'led_level']);
 
@@ -35,9 +41,14 @@ export class FirebaseService {
       temperatureAir: this.readNumber(casa, ['temperatura', 'temperature', 'temp'], 0),
       humidityAir: this.readNumber(casa, ['humedad_aire', 'humidity_air', 'humidity'], 0),
       humiditySoil: humiditySoil === 0 ? this.readNumber(casa, ['moisture'], 0) : humiditySoil,
+      soilRaw: this.readNumber(casa, ['soil_raw', 'soilRaw'], 0),
+      ldrRaw: this.readNumber(casa, ['ldr_raw', 'ldrRaw'], 0),
       isRaining: this.readBoolean(casa, ['lluvia', 'rain', 'rain_detected', 'isRaining']),
       isDaylight: this.readBoolean(casa, ['dia', 'daylight', 'isDay', 'is_day'], true),
+      fanActive: this.readBoolean(casa, fanKeys),
+      fanReported,
       pumpActive: this.readBoolean(casa, ['bomba', 'pump', 'riego', 'irrigation']),
+      ledOn: this.readBoolean(casa, ['led_encendido', 'ledOn'], powerLedLevel > 0),
       powerLedLevel,
       timestamp: new Date()
     };

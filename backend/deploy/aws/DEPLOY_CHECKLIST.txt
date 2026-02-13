@@ -1,0 +1,16 @@
+AWS BACKEND DEPLOY CHECKLIST - ECO RIEGO
+
+[ ] EC2 Ubuntu 22.04 creada
+[ ] Security Group abierto: 22, 80, 443
+[ ] Dominio apuntando a IP pública EC2
+[ ] Node.js 20 instalado
+[ ] Nginx instalado
+[ ] Repo clonado en /var/www/eco-riego
+[ ] npm ci ejecutado en /backend
+[ ] backend/.env configurado con secretos reales
+[ ] IP EC2 agregada a Mongo Atlas Network Access
+[ ] Servicio systemd creado y activo
+[ ] Nginx configurado y validado (nginx -t)
+[ ] SSL generado con certbot
+[ ] endpoint / responde en HTTPS
+[ ] Logs sin errores en journalctl/nginx

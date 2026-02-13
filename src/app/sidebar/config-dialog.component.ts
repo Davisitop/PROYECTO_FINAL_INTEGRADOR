@@ -155,13 +155,13 @@ interface Preset {
         </div>
 
         <div class="field">
-          <label>Intervalo minimo entre riegos (min)</label>
+          <label>Intervalo minimo entre riegos (min, 0 = desactivado para pruebas)</label>
           <div class="editable-wrap">
             <input
               type="number"
               [(ngModel)]="data.config.minIntervalBetweenIrrigationMin"
               name="minIntervalBetweenIrrigationMin"
-              min="10"
+              min="0"
               [readonly]="!editable.minIntervalBetweenIrrigationMin"
               required />
             <button
@@ -469,7 +469,7 @@ export class ConfigDialogComponent {
       cfg.humidityThreshold == null ||
       cfg.temperatureThreshold == null ||
       !cfg.irrigationDurationSec ||
-      !cfg.minIntervalBetweenIrrigationMin
+      cfg.minIntervalBetweenIrrigationMin == null
     ) {
       return;
     }

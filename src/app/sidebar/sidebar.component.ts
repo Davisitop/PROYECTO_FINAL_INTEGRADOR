@@ -70,7 +70,7 @@ export class SidebarComponent {
   async generateReport() {
     this.firebase.getSensorData().subscribe(data => {
       if (data) {
-        const sensorData = data.casa;
+        const sensorData = data;
         let csvContent = "data:text/csv;charset=utf-8,";
         csvContent += "Fecha,Temperatura,Humedad\n";
         const now = new Date();
@@ -132,8 +132,8 @@ export class SidebarComponent {
         humidityMax: Number(this.editedConfig.humidityMax ?? 80),
         plantType: config.plantType,
         waterNeedCategory: this.editedConfig.waterNeedCategory || 'MODERATE',
-        irrigationDurationSec: Number(this.editedConfig.irrigationDurationSec || 30),
-        minIntervalBetweenIrrigationMin: Number(this.editedConfig.minIntervalBetweenIrrigationMin || 240),
+        irrigationDurationSec: Number(this.editedConfig.irrigationDurationSec ?? 30),
+        minIntervalBetweenIrrigationMin: Number(this.editedConfig.minIntervalBetweenIrrigationMin ?? 240),
         allowNightIrrigation: Boolean(this.editedConfig.allowNightIrrigation),
         rainProtectionEnabled: Boolean(this.editedConfig.rainProtectionEnabled),
         programState: config.programState,

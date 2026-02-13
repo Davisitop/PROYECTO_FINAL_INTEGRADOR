@@ -16,9 +16,14 @@ export interface SensorReadings {
   temperatureAir: number;
   humidityAir: number;
   humiditySoil: number;
+  soilRaw: number;
+  ldrRaw: number;
   isRaining: boolean;
   isDaylight: boolean;
+  fanActive: boolean;
+  fanReported: boolean;
   pumpActive: boolean;
+  ledOn: boolean;
   powerLedLevel: number;
   timestamp: Date;
 }
@@ -39,6 +44,7 @@ export interface PlantProfile {
   rainProtectionEnabled: boolean;
   systemMode?: SystemMode;
   ledMode?: LedMode;
+  nightLedEnabled?: boolean;
   programState: boolean;
   lastWatered: string | null;
 }

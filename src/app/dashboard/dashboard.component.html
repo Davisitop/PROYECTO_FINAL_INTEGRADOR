@@ -68,29 +68,14 @@
 
   <div class="panel-card mt-6">
     <h3 class="panel-title">Iluminacion del Sistema</h3>
-    <div class="led-grid mt-4">
-      <button type="button" [class.active]="ledMode === 'ECO'" (click)="onLedModeChange('ECO')">
-        Modo ecologico
-      </button>
-      <button type="button" [class.active]="ledMode === 'STATUS'" (click)="onLedModeChange('STATUS')">
-        LED indicador
-      </button>
-      <button type="button" [class.active]="ledMode === 'SCHEDULED'" (click)="onLedModeChange('SCHEDULED')">
-        LED programado
-      </button>
-      <button type="button" [class.active]="ledMode === 'MANUAL'" (click)="onLedModeChange('MANUAL')">
-        LED manual
-      </button>
-    </div>
+    <p class="section-help">Estado actual: <strong>{{ ledStateLabel }}</strong></p>
+    <p class="section-help">Potencia reportada: <strong>{{ sensorReadings.powerLedLevel }}%</strong></p>
+    <button type="button" class="led-toggle-btn mt-3" (click)="onNightLedToggle()">
+      {{ nightLedEnabled ? 'Apagar LED nocturno' : 'Habilitar LED nocturno' }}
+    </button>
     <p class="section-help">
-      Potencia reportada: <strong>{{ sensorReadings.powerLedLevel }}%</strong>
+      Preferencia usuario: <strong>{{ nightLedEnabled ? 'LED nocturno habilitado' : 'LED nocturno apagado' }}</strong>
     </p>
-    <div class="led-help-grid">
-      <div><strong>Modo ecologico:</strong> LED apagado para ahorrar energia.</div>
-      <div><strong>LED indicador:</strong> cambia segun estado del sistema.</div>
-      <div><strong>LED programado:</strong> se activa por horarios definidos.</div>
-      <div><strong>LED manual:</strong> control directo por el usuario.</div>
-    </div>
   </div>
 
   <div class="panel-card mt-6">

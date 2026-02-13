@@ -11,7 +11,6 @@ import { SensorReportService } from '../sensor-report.service';
 import {
   DecisionResult,
   GaugeViewModel,
-  LedMode,
   PlantProfile,
   SensorReadings,
   StatusCardViewModel,
@@ -34,13 +33,15 @@ declare var Chart: any;
   providers: [FirebaseService, SensorReportService]
 })
 export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
+  private readonly intervalGuardEnabled = false;
+
   @Input() set config(value: unknown) {
     this._config = this.mapConfig(value);
     if (this._config?.systemMode) {
       this.systemMode = this._config.systemMode;
     }
-    if (this._config?.ledMode) {
-      this.ledMode = this._config.ledMode;
+    if (typeof this._config?.nightLedEnabled === 'boolean') {
+      this.nightLedEnabled = this._config.nightLedEnabled;
     }
     this.queueRefreshDecisionAndCards();
   }
@@ -58,14 +59,19 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private refreshQueued = false;
 
   systemMode: SystemMode = 'AUTO';
-  ledMode: LedMode = 'ECO';
+  nightLedEnabled = true;
   sensorReadings: SensorReadings = {
     temperatureAir: 0,
     humidityAir: 0,
     humiditySoil: 0,
+    soilRaw: 0,
+    ldrRaw: 0,
     isRaining: false,
     isDaylight: true,
+    fanActive: false,
+    fanReported: false,
     pumpActive: false,
+    ledOn: false,
     powerLedLevel: 0,
     timestamp: new Date()
   };
@@ -346,7 +352,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private refreshDecisionAndCards(): void {
-    const minutesSinceLast = this.getMinutesSinceLastIrrigation();
+    const minutesSinceLast = this.intervalGuardEnabled ? this.getMinutesSinceLastIrrigation() : null;
     const newDecision = this.decisionEngine.evaluate({
       mode: this.systemMode,
       profile: this.config,
@@ -376,8 +382,8 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         unit: '%',
         min: 0,
         max: 100,
-        statusText: this.getSoilStatusText(this.sensorReadings.humiditySoil, soilThreshold, soilMax),
-        tone: this.getSoilTone(this.sensorReadings.humiditySoil, soilThreshold, soilMax)
+        statusText: this.getSoilStatusText(this.sensorReadings.humiditySoil, this.sensorReadings.soilRaw, soilThreshold, soilMax),
+        tone: this.getSoilTone(this.sensorReadings.humiditySoil, this.sensorReadings.soilRaw, soilThreshold, soilMax)
       },
       {
         label: 'Temperatura Ambiente',
@@ -424,6 +430,19 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         tone: this.sensorReadings.isDaylight ? 'optimal' : 'neutral'
       },
       {
+        icon: this.sensorReadings.fanReported ? (this.sensorReadings.fanActive ? 'FAN' : 'OFF') : 'N/A',
+        title: 'Ventilador',
+        value: this.sensorReadings.fanReported
+          ? (this.sensorReadings.fanActive ? 'Encendido' : 'Apagado')
+          : 'Sin dato',
+        detail: this.sensorReadings.fanReported
+          ? (this.sensorReadings.fanActive
+              ? 'Control termico activo por temperatura ambiente.'
+              : 'Sin necesidad de ventilacion adicional.')
+          : 'El ESP32 aun no reporta la variable ventilador.',
+        tone: this.sensorReadings.fanReported ? (this.sensorReadings.fanActive ? 'warning' : 'optimal') : 'neutral'
+      },
+      {
         icon: this.sensorReadings.pumpActive ? '/icons/pump-on.svg' : '/icons/pump-off.svg',
         title: 'Bomba',
         value: this.sensorReadings.pumpActive ? 'Encendida' : 'Apagada',
@@ -454,12 +473,17 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     this.refreshDecisionAndCards();
   }
 
-  onLedModeChange(mode: LedMode): void {
-    if (this.ledMode === mode) {
-      return;
-    }
-    this.ledMode = mode;
-    this.addTimelineEvent('mode', 'Cambio de iluminacion', `Modo LED: ${this.getLedModeLabel(mode)}.`);
+  get ledStateLabel(): string {
+    return this.sensorReadings.ledOn ? 'Encendido' : 'Apagado';
+  }
+
+  onNightLedToggle(): void {
+    this.nightLedEnabled = !this.nightLedEnabled;
+    this.addTimelineEvent(
+      'mode',
+      'Control LED nocturno',
+      this.nightLedEnabled ? 'LED nocturno habilitado por usuario.' : 'LED nocturno apagado por usuario.'
+    );
     this.persistControlState();
   }
 
@@ -470,13 +494,6 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private getModeLabel(mode: SystemMode): string {
     if (mode === 'AUTO') return 'Automatico';
     return 'Desactivado';
-  }
-
-  private getLedModeLabel(mode: LedMode): string {
-    if (mode === 'ECO') return 'Ecologico';
-    if (mode === 'STATUS') return 'Indicador';
-    if (mode === 'SCHEDULED') return 'Programado';
-    return 'Manual';
   }
 
   private getMinutesSinceLastIrrigation(): number | null {
@@ -527,7 +544,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       allowNightIrrigation: this.parseBoolean(raw['allowNightIrrigation'], false),
       rainProtectionEnabled: this.parseBoolean(raw['rainProtectionEnabled'], true),
       systemMode: this.parseSystemMode(raw['systemMode']),
-      ledMode: this.parseLedMode(raw['ledMode']),
+      nightLedEnabled: this.parseBoolean(raw['nightLedEnabled'], true),
       programState: this.parseBoolean(raw['programState'], true),
       lastWatered: raw['lastWatered'] == null ? null : String(raw['lastWatered'])
     };
@@ -560,21 +577,15 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     return undefined;
   }
 
-  private parseLedMode(value: unknown): LedMode | undefined {
-    const normalized = String(value ?? '').toUpperCase();
-    if (normalized === 'ECO' || normalized === 'STATUS' || normalized === 'SCHEDULED' || normalized === 'MANUAL') {
-      return normalized;
-    }
-    return undefined;
-  }
-
-  private getSoilTone(value: number, threshold: number, max: number): GaugeViewModel['tone'] {
+  private getSoilTone(value: number, soilRaw: number, threshold: number, max: number): GaugeViewModel['tone'] {
+    if (value <= 0 && soilRaw >= 4090) return 'warning';
     if (value < threshold) return 'critical';
     if (value > max) return 'warning';
     return 'optimal';
   }
 
-  private getSoilStatusText(value: number, threshold: number, max: number): string {
+  private getSoilStatusText(value: number, soilRaw: number, threshold: number, max: number): string {
+    if (value <= 0 && soilRaw >= 4090) return 'Sin lectura valida de suelo (sensor desconectado o fuera de rango).';
     if (value < threshold) return 'Suelo seco, riego recomendado.';
     if (value > max) return 'Suelo muy humedo, evitar exceso de riego.';
     return 'Suelo en rango optimo.';
@@ -611,9 +622,14 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       temperatureAir: Math.round((20 + Math.random() * 8) * 10) / 10,
       humidityAir: Math.round((45 + Math.random() * 30) * 10) / 10,
       humiditySoil: Math.round((40 + Math.random() * 35) * 10) / 10,
+      soilRaw: 0,
+      ldrRaw: 0,
       isRaining: false,
       isDaylight: hour >= 6 && hour < 19,
+      fanActive: false,
+      fanReported: false,
       pumpActive: false,
+      ledOn: false,
       powerLedLevel: 0,
       timestamp: new Date()
     };
@@ -670,7 +686,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
           timestamp: event.timestamp.toISOString(),
           metadata: {
             systemMode: this.systemMode,
-            ledMode: this.ledMode,
+            nightLedEnabled: this.nightLedEnabled,
             decisionCode: this.decision.code
           }
         })
@@ -694,7 +710,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
           isRaining: this.sensorReadings.isRaining,
           isDaylight: this.sensorReadings.isDaylight
         },
-        minutesSinceLastIrrigation: this.getMinutesSinceLastIrrigation()
+        minutesSinceLastIrrigation: this.intervalGuardEnabled ? this.getMinutesSinceLastIrrigation() : null
       })
       .subscribe({
         next: (response) => {
@@ -720,12 +736,19 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     this.plantConfigApi
       .update(this.config._id, {
         systemMode: this.systemMode,
-        ledMode: this.ledMode
+        nightLedEnabled: this.nightLedEnabled
       })
       .subscribe({
         error: () => {
           // El control no se bloquea por una falla temporal de red.
         }
       });
+
+    this.firebase.updateActiveProfileControl({
+      systemMode: this.systemMode,
+      nightLedEnabled: this.nightLedEnabled
+    }).catch(() => {
+      // La UI no se bloquea por una falla temporal en Firebase RTDB.
+    });
   }
 }

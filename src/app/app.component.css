@@ -1,0 +1,28 @@
+:host {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  min-height: calc(100vh - 84px - 56px);
+}
+
+.content-shell {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 1rem;
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(16, 185, 129, 0.16);
+  box-shadow: 0 22px 52px rgba(5, 75, 46, 0.11);
+}
+
+@media (max-width: 1024px) {
+  .content-shell {
+    padding: 0.75rem;
+    border-radius: 1rem;
+  }
+}

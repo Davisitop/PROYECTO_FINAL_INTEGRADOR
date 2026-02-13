@@ -1,0 +1,27 @@
+<div class="gauge-card animate-fade-up" [ngClass]="cardClass">
+  <div class="gauge-head">{{ label }}</div>
+  <div class="gauge-wrap">
+    <svg viewBox="0 0 100 100" class="w-28 h-28">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="10" />
+      <circle
+        cx="50"
+        cy="50"
+        r="40"
+        fill="none"
+        [attr.stroke]="strokeColor"
+        stroke-width="10"
+        [attr.stroke-dasharray]="circumference"
+        [attr.stroke-dashoffset]="dashOffset"
+        stroke-linecap="round"
+        transform="rotate(-90 50 50)"
+      />
+      <text x="50" y="52" text-anchor="middle" font-size="16" font-weight="700" [attr.fill]="textColor">
+        {{ boundedValue }}
+      </text>
+      <text x="50" y="66" text-anchor="middle" font-size="10" [attr.fill]="textColor">
+        {{ unit }}
+      </text>
+    </svg>
+  </div>
+  <div class="gauge-status">{{ statusText }}</div>
+</div>

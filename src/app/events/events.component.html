@@ -1,0 +1,56 @@
+<div class="events-container">
+  <div class="events-header">
+    <h2>Eventos del sistema</h2>
+    <p>Trazabilidad de decisiones, cambios de modo y señales de lluvia.</p>
+  </div>
+
+  <div class="filters">
+    <div class="field">
+      <label>Tipo</label>
+      <select [(ngModel)]="selectedType" (ngModelChange)="applyFilters()">
+        <option value="">Todos</option>
+        <option value="decision">Decision</option>
+        <option value="mode">Modo</option>
+        <option value="rain">Lluvia</option>
+        <option value="irrigation">Riego</option>
+        <option value="system">Sistema</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Desde</label>
+      <input type="date" [(ngModel)]="dateFrom" (change)="applyFilters()" />
+    </div>
+    <div class="field">
+      <label>Hasta</label>
+      <input type="date" [(ngModel)]="dateTo" (change)="applyFilters()" />
+    </div>
+    <button class="btn-reload" (click)="loadEvents()">Actualizar</button>
+    <button class="btn-clear" (click)="clearFilters()">Limpiar</button>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+  <div class="loading" *ngIf="loading">Cargando eventos...</div>
+
+  <table class="events-table" *ngIf="!loading && filteredEvents.length > 0">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Titulo</th>
+        <th>Detalle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let event of filteredEvents">
+        <td>{{ event.timestamp | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+        <td><span class="event-badge" [ngClass]="toneClass(event)">{{ event.type }}</span></td>
+        <td>{{ event.title }}</td>
+        <td>{{ event.detail }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="empty" *ngIf="!loading && !error && filteredEvents.length === 0">
+    No hay eventos para los filtros seleccionados.
+  </div>
+</div>

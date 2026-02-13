@@ -1,0 +1,108 @@
+﻿<div class="reports-container">
+  <div class="reports-header">
+    <h2>&#x1F4CA; Historial de Reportes</h2>
+    <p class="subtitle">&#x23F1;&#xFE0F; Snapshots de sensores guardados automaticamente cada 6 horas</p>
+  </div>
+
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="plantFilter">Filtrar por planta:</label>
+      <select id="plantFilter" [(ngModel)]="selectedConfigId" (ngModelChange)="filterByConfig($event)" class="filter-select">
+        <option value="">Todas las plantas</option>
+        <option *ngFor="let plant of getUniquePlants()" [value]="plant.id">
+          {{ plant.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="dateFrom">Desde:</label>
+      <input id="dateFrom" type="date" [(ngModel)]="dateFrom" (change)="onDateChange()" class="filter-input">
+    </div>
+
+    <div class="filter-group">
+      <label for="dateTo">Hasta:</label>
+      <input id="dateTo" type="date" [(ngModel)]="dateTo" (change)="onDateChange()" class="filter-input">
+    </div>
+
+    <button (click)="loadReports(true)" class="btn-filter">
+      &#x1F50D; Filtrar
+    </button>
+
+    <button (click)="clearFilters()" class="btn-clear">
+      &#x1F9F9; Limpiar filtros
+    </button>
+
+    <button (click)="exportToCSV()" class="btn-export" [disabled]="filteredReports.length === 0">
+      &#x1F4E5; Descargar CSV
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    &#x26A0;&#xFE0F; {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading-message">
+    &#x23F3; Cargando reportes...
+  </div>
+
+  <div *ngIf="!isLoading && filteredReports.length > 0" class="reports-table-container">
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-label">Total reportes</span>
+        <span class="stat-value">&#x1F4DD; {{ filteredReports.length }}</span>
+      </div>
+      <div class="stat" *ngIf="filteredReports.length > 0">
+        <span class="stat-label">Temperatura promedio</span>
+        <span class="stat-value">&#x1F321;&#xFE0F; {{ getAverageTemperature().toFixed(1) }}&#176;C</span>
+      </div>
+      <div class="stat" *ngIf="filteredReports.length > 0">
+        <span class="stat-label">Humedad promedio</span>
+        <span class="stat-value">&#x1F4A7; {{ getAverageHumidity().toFixed(1) }}%</span>
+      </div>
+    </div>
+
+    <div class="mt-4 mb-6" style="height:240px;">
+      <canvas id="reportsChart"></canvas>
+    </div>
+
+    <table class="reports-table">
+      <thead>
+        <tr>
+          <th>Fecha y hora</th>
+          <th>Planta</th>
+          <th>Temperatura</th>
+          <th>Humedad</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of filteredReports" class="report-row">
+          <td class="date-cell">
+            {{ report.timestamp | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+          <td class="plant-cell">
+            <span class="plant-badge">&#x1F331; {{ report.configName }}</span>
+          </td>
+          <td class="temp-cell">
+            <span class="temp-badge">{{ report.temperatura.toFixed(1) }}&#176;C</span>
+          </td>
+          <td class="humidity-cell">
+            <span [ngClass]="report.humedad > 70 ? 'humidity-high' : report.humedad < 50 ? 'humidity-low' : 'humidity-medium'" class="humidity-badge">
+              {{ report.humedad.toFixed(1) }}%
+            </span>
+          </td>
+          <td class="notes-cell">
+            {{ report.notes }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading && filteredReports.length === 0 && !errorMessage" class="no-data-message">
+    <div class="no-data-icon">&#x1F4ED;</div>
+    <p>No hay reportes disponibles</p>
+    <small>&#x1F4C6; Los reportes se generan automaticamente cada 6 horas cuando hay plantas configuradas.</small>
+  </div>
+</div>

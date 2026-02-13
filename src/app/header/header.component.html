@@ -1,0 +1,87 @@
+<header class="topbar">
+  <div class="brand-block">
+    <div class="brand-logo" aria-hidden="true">
+      <img src="/logo.png" alt="" />
+    </div>
+    <div>
+      <div class="brand-name">ECO RIEGO</div>
+      <div class="brand-sub">Monitoreo inteligente para cultivos</div>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <ng-container *ngIf="user">
+      <div class="view-switch" role="tablist" aria-label="Navegacion principal">
+        <ng-container *ngIf="user?.role !== 'admin'; else adminSwitch">
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'dashboard' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'dashboard'"
+            (click)="switchView('dashboard')">
+            Dashboard
+          </button>
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'reports' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'reports'"
+            (click)="switchView('reports')">
+            Reportes
+          </button>
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'events' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'events'"
+            (click)="switchView('events')">
+            Eventos
+          </button>
+        </ng-container>
+        <ng-template #adminSwitch>
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'admin-users' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'admin-users'"
+            (click)="switchView('admin-users')">
+            Usuarios
+          </button>
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'admin-reports' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'admin-reports'"
+            (click)="switchView('admin-reports')">
+            Reportes
+          </button>
+          <button
+            class="switch-btn"
+            [ngClass]="currentView === 'admin-pdf' ? 'is-active' : ''"
+            type="button"
+            role="tab"
+            [attr.aria-selected]="currentView === 'admin-pdf'"
+            (click)="switchView('admin-pdf')">
+            Informes PDF
+          </button>
+        </ng-template>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="!user; else loggedIn">
+      <button class="ghost-btn" type="button" (click)="signIn.emit()">Iniciar sesion</button>
+      <button class="solid-btn" type="button" (click)="register.emit()">Crear cuenta</button>
+    </ng-container>
+
+    <ng-template #loggedIn>
+      <span class="welcome">Hola, {{ user?.username || user?.name }}</span>
+      <span class="time-badge">{{ currentDate | date:'MMM d, y - h:mm:ss a' }}</span>
+      <button class="danger-btn" type="button" (click)="onLogout()">Cerrar sesion</button>
+    </ng-template>
+  </div>
+</header>

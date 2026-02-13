@@ -1,0 +1,90 @@
+<div class="admin-wrap">
+  <div class="admin-head">
+    <h2>Panel de Administracion</h2>
+    <button class="btn-refresh" (click)="loadAdminData()">Actualizar</button>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+  <div class="loading" *ngIf="loading">Cargando datos administrativos...</div>
+
+  <div class="stats" *ngIf="!loading">
+    <div class="stat-card">
+      <span>Usuarios</span>
+      <strong>{{ totals.users }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Reportes</span>
+      <strong>{{ totals.reports }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Eventos</span>
+      <strong>{{ totals.events }}</strong>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h3>Gestion de usuarios</h3>
+      <table class="table" *ngIf="users.length > 0">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Accion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>
+              <button class="btn-delete" *ngIf="user.role !== 'admin'" (click)="deleteUser(user._id)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h3>Ultimos reportes globales</h3>
+      <table class="table" *ngIf="latestReports.length > 0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Config</th>
+            <th>Temp</th>
+            <th>Suelo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let report of latestReports">
+            <td>{{ report.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ report.configName }}</td>
+            <td>{{ report.temperatura }} C</td>
+            <td>{{ report.humedad }} %</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="mt">Ultimos eventos globales</h3>
+      <table class="table" *ngIf="latestEvents.length > 0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Titulo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of latestEvents">
+            <td>{{ event.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ event.type }}</td>
+            <td>{{ event.title }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>

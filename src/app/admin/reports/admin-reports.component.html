@@ -1,0 +1,100 @@
+<section class="admin-page animate-fade-up">
+  <div class="admin-header glass-card">
+    <div>
+      <p class="overline">Analitica avanzada</p>
+      <h2>Reportes administrativos</h2>
+      <p class="subtitle">Filtra por usuario y fecha para analizar tendencias, volumen y alertas de humedad.</p>
+    </div>
+    <button class="btn-primary" type="button" (click)="loadData()">Buscar</button>
+  </div>
+
+  <div class="filters glass-card">
+    <div class="field">
+      <label for="filter-user">Usuario</label>
+      <select id="filter-user" class="input-modern" [(ngModel)]="selectedUserId" (change)="loadData()">
+        <option value="">Todos</option>
+        <option *ngFor="let user of users" [value]="user._id">{{ user.username }} ({{ user.email }})</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-from">Desde</label>
+      <input id="filter-from" class="input-modern" type="date" [(ngModel)]="dateFrom" (change)="loadData()" />
+    </div>
+    <div class="field">
+      <label for="filter-to">Hasta</label>
+      <input id="filter-to" class="input-modern" type="date" [(ngModel)]="dateTo" (change)="loadData()" />
+    </div>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+  <div class="loading" *ngIf="loading">Cargando reportes...</div>
+
+  <div class="kpi-grid" *ngIf="!loading">
+    <article class="kpi-card glass-card">
+      <span>Total reportes</span>
+      <strong>{{ totalReports }}</strong>
+    </article>
+    <article class="kpi-card glass-card">
+      <span>Temp promedio</span>
+      <strong>{{ avgTemp | number: '1.1-1' }} C</strong>
+    </article>
+    <article class="kpi-card glass-card">
+      <span>Humedad promedio</span>
+      <strong>{{ avgHumidity | number: '1.1-1' }} %</strong>
+    </article>
+    <article class="kpi-card glass-card">
+      <span>Alertas de suelo</span>
+      <strong>{{ alertsCount }}</strong>
+    </article>
+  </div>
+
+  <div class="charts" *ngIf="!loading">
+    <div class="chart-card glass-card">
+      <h3>Tendencia de metricas</h3>
+      <div class="chart-wrap">
+        <canvas id="adminTrendChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card glass-card">
+      <h3>Distribucion por usuario</h3>
+      <div class="chart-wrap">
+        <canvas id="adminUserChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card glass-card">
+      <h3>Estado de humedad del suelo</h3>
+      <div class="chart-wrap">
+        <canvas id="adminSoilBandChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-shell glass-card" *ngIf="!loading && filteredReports.length > 0; else emptyReports">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Config</th>
+            <th>Temp</th>
+            <th>Suelo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let report of filteredReports">
+            <td>{{ report.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ report.userId.username }} ({{ report.userId.email }})</td>
+            <td>{{ report.configName }}</td>
+            <td>{{ report.temperatura }} C</td>
+            <td>{{ report.humedad }} %</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template #emptyReports>
+    <div class="loading">No hay reportes para los filtros aplicados.</div>
+  </ng-template>
+</section>

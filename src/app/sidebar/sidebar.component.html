@@ -1,0 +1,107 @@
+﻿<!-- CONTENEDOR PADRE (SIN FONDO) -->
+<div class="relative min-h-screen flex flex-col p-4 w-72 bg-white shadow-lg">
+  <button class="bg-green-600 text-white py-2 rounded-lg font-semibold shadow hover:bg-green-700 w-full mb-4" (click)="openCreateConfigDialog()">Agregar planta</button>
+
+  <!-- Botones de Reporte y Acerca de -->
+  <button class="bg-blue-600 text-white py-2 rounded-lg font-semibold shadow hover:bg-blue-700 w-full mb-2" (click)="generateReport()">Generar Reporte</button>
+  <button class="bg-gray-500 text-white py-2 rounded-lg font-semibold shadow hover:bg-gray-600 w-full mb-4" (click)="openAboutModal()">Acerca del Proyecto</button>
+
+  <div *ngIf="configs && configs.length" class="w-full">
+    <h3 class="text-green-700 text-lg font-bold mb-2">Mis plantas</h3>
+    <div *ngFor="let config of configs" class="mb-4">
+      <div [ngClass]="{'bg-green-600 text-white': config._id === selectedConfigId, 'bg-green-100 text-green-800': config._id !== selectedConfigId}"
+           class="rounded-t-lg px-3 py-2 flex items-center justify-between cursor-pointer select-none border border-green-600"
+           (click)="toggleConfig(config._id)">
+        <span class="font-bold uppercase flex items-center gap-2">
+          {{ config.name }}
+          <span *ngIf="config._id === selectedConfigId" class="text-xs">(En uso)</span>
+          <span class="text-xl" [title]="getWaterStatusTitle(config)">
+            {{ getWaterStatusIcon(config) }}
+          </span>
+        </span>
+        <span class="material-icons text-[22px]">{{ expandedConfigId === config._id ? 'expand_less' : 'expand_more' }}</span>
+      </div>
+
+      <div *ngIf="expandedConfigId === config._id" class="border border-green-600 border-t-0 rounded-b-lg bg-white p-3 space-y-2">
+        <div class="p-2 bg-blue-50 rounded-md border border-blue-100">
+          <span class="font-semibold text-blue-700">Nombre:</span>
+          <ng-container *ngIf="editingConfigId === config._id; else showName">
+            <input class="border border-blue-200 rounded px-2 py-1 ml-1 w-36 focus:outline-none focus:ring-2 focus:ring-blue-400" [(ngModel)]="editedConfig.name" />
+          </ng-container>
+          <ng-template #showName>{{ config.name }}</ng-template>
+        </div>
+
+        <div class="p-2 bg-orange-50 rounded-md border border-orange-100">
+          <span class="font-semibold text-orange-700">Temperatura:</span>
+          <ng-container *ngIf="editingConfigId === config._id; else showTemp">
+            <input class="border border-orange-200 rounded px-2 py-1 ml-1 w-20 focus:outline-none focus:ring-2 focus:ring-orange-400" type="number" [(ngModel)]="editedConfig.temperatureThreshold" /> °C
+          </ng-container>
+          <ng-template #showTemp>{{ config.temperatureThreshold }} °C</ng-template>
+        </div>
+
+        <div class="p-2 bg-cyan-50 rounded-md border border-cyan-100">
+          <span class="font-semibold text-cyan-700">Humedad:</span>
+          <ng-container *ngIf="editingConfigId === config._id; else showHum">
+            <input class="border border-cyan-200 rounded px-2 py-1 ml-1 w-20 focus:outline-none focus:ring-2 focus:ring-cyan-400" type="number" [(ngModel)]="editedConfig.humidityThreshold" /> %
+          </ng-container>
+          <ng-template #showHum>{{ config.humidityThreshold }} %</ng-template>
+        </div>
+
+        <div class="p-2 bg-green-50 rounded-md border-l-4 border-green-500">
+          <span class="font-semibold text-green-700">Estado de Riego:</span>
+          <div class="mt-1 text-sm">
+            <span *ngIf="getLastWatered(config); else neverWatered" class="text-green-700 font-medium">
+              💧 Regado: {{ getLastWatered(config) }}
+            </span>
+            <ng-template #neverWatered>
+              <span class="text-gray-500">🏜️ Nunca fue regado</span>
+            </ng-template>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-gray-200">
+          <div class="grid grid-cols-2 gap-2" *ngIf="editingConfigId !== config._id; else editActions">
+            <button
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-emerald-600 text-white text-sm font-semibold shadow-sm hover:bg-emerald-700 transition"
+              title="Marcar como regado"
+              (click)="markAsWatered(config, $event)">
+              <span class="material-icons text-[18px]">opacity</span>
+              Regar
+            </button>
+            <button
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold shadow-sm hover:bg-blue-700 transition"
+              (click)="editConfig(config, $event)">
+              <span class="material-icons text-[18px]">edit</span>
+              Editar
+            </button>
+            <button
+              class="col-span-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-rose-600 text-white text-sm font-semibold shadow-sm hover:bg-rose-700 transition"
+              (click)="deleteConfig(config, $event)">
+              <span class="material-icons text-[18px]">delete</span>
+              Eliminar
+            </button>
+          </div>
+
+          <ng-template #editActions>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold shadow-sm hover:bg-blue-700 transition"
+                (click)="saveConfig(config, $event)">
+                <span class="material-icons text-[18px]">save</span>
+                Guardar
+              </button>
+              <button
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-gray-500 text-white text-sm font-semibold shadow-sm hover:bg-gray-600 transition"
+                (click)="editingConfigId = null; editedConfig = null; $event.stopPropagation()">
+                <span class="material-icons text-[18px]">close</span>
+                Cancelar
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</div>

@@ -1,0 +1,139 @@
+.admin-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.admin-header {
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.overline {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0f766e;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 0.2rem 0 0;
+  color: #064e3b;
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  color: #2e5a4d;
+}
+
+.table-shell {
+  margin-top: 14px;
+  padding: 0.75rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid #e7f2ec;
+  padding: 11px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ecfeff 100%);
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #0f5f43;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.26rem 0.62rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.role-badge.admin {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.role-badge.user {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.actions-col {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-danger {
+  border: 0;
+  border-radius: 0.75rem;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+.btn-compact {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.error,
+.loading {
+  margin-top: 10px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 600;
+}
+
+.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.loading {
+  background: #ecfeff;
+  color: #155e75;
+}
+
+@media (max-width: 760px) {
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions-col {
+    flex-wrap: wrap;
+  }
+}

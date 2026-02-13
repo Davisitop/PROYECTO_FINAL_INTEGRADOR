@@ -1,0 +1,47 @@
+﻿<div class="min-h-screen flex flex-col">
+  <app-header
+    class="fixed top-0 left-0 w-full z-30"
+    style="height: 84px"
+    [user]="user"
+    [currentDate]="currentDate"
+    (signIn)="openAuth('signin')"
+    (register)="openAuth('register')"
+    (logout)="logout()"
+    [currentView]="currentView"
+    (viewChange)="switchView($event)">
+  </app-header>
+
+  <div class="flex flex-1 pt-[84px]">
+    <div class="relative">
+      <app-sidebar
+        *ngIf="sidebarOpen && user?.role !== 'admin'"
+        (sidebarClose)="closeSidebar()"
+        [configs]="configs"
+        [selectedConfigId]="selectedConfigId"
+        (selectedConfigChange)="onSelectedConfigChange($event)"
+        (configSaved)="onConfigSaved($event)"
+        class="w-80 min-w-[320px] h-full z-10">
+      </app-sidebar>
+    </div>
+
+    <main class="app-main flex-1 flex flex-col px-4 md:px-8 py-6 md:py-8 relative">
+      <div class="content-shell w-full">
+        <app-dashboard *ngIf="currentView === 'dashboard'" [config]="selectedConfig"></app-dashboard>
+        <app-reports *ngIf="currentView === 'reports'" [ngStyle]="{ width: '100%' }"></app-reports>
+        <app-events *ngIf="currentView === 'events'"></app-events>
+        <app-admin-users *ngIf="currentView === 'admin-users' && user?.role === 'admin'"></app-admin-users>
+        <app-admin-reports *ngIf="currentView === 'admin-reports' && user?.role === 'admin'"></app-admin-reports>
+        <app-admin-pdf *ngIf="currentView === 'admin-pdf' && user?.role === 'admin'"></app-admin-pdf>
+      </div>
+    </main>
+  </div>
+
+  <app-footer class="w-full z-20"></app-footer>
+
+  <app-auth
+    *ngIf="authModal"
+    [isSignIn]="authModal === 'signin'"
+    (close)="closeAuth()"
+    (authSuccess)="onAuthSuccess($event)">
+  </app-auth>
+</div>

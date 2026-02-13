@@ -1,0 +1,117 @@
+.events-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.events-header h2 {
+  margin: 0;
+  color: #1a3f2c;
+}
+
+.events-header p {
+  margin: 6px 0 0;
+  color: #5b7768;
+}
+
+.filters {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f6faf7;
+  border: 1px solid #dbeadf;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f5541;
+}
+
+.field input,
+.field select {
+  min-width: 160px;
+  border: 1px solid #cfe1d5;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.btn-reload,
+.btn-clear {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-reload {
+  background: #1f7a4d;
+  color: #fff;
+}
+
+.btn-clear {
+  background: #e6ece9;
+}
+
+.events-table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.events-table th,
+.events-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e4ece8;
+  font-size: 14px;
+}
+
+.events-table th {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #375845;
+  background: #f8fcf9;
+}
+
+.event-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.event-tone-rain { background: #dbeafe; color: #1d4ed8; }
+.event-tone-mode { background: #dcfce7; color: #166534; }
+.event-tone-decision { background: #fef3c7; color: #92400e; }
+.event-tone-irrigation { background: #fee2e2; color: #b91c1c; }
+.event-tone-system { background: #f3f4f6; color: #374151; }
+
+.error,
+.loading,
+.empty {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.error { background: #fee2e2; color: #991b1b; }
+.loading { background: #eff6ff; color: #1e40af; }
+.empty { background: #f3f4f6; color: #4b5563; }

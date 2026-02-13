@@ -1,0 +1,70 @@
+<section class="admin-page animate-fade-up">
+  <div class="admin-header glass-card">
+    <div>
+      <p class="overline">Panel administrativo</p>
+      <h2>Gestion de usuarios</h2>
+      <p class="subtitle">Edita perfiles y controla roles del sistema con acciones seguras y trazables.</p>
+    </div>
+    <button class="btn-primary" type="button" (click)="loadUsers()">Actualizar</button>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+  <div class="loading" *ngIf="loading">Cargando usuarios...</div>
+
+  <div class="table-shell glass-card" *ngIf="!loading && users.length > 0">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td *ngIf="editingUserId !== user._id">{{ user.username }}</td>
+            <td *ngIf="editingUserId === user._id">
+              <input class="input-modern" [(ngModel)]="editModel.username" aria-label="Editar nombre de usuario" />
+            </td>
+
+            <td *ngIf="editingUserId !== user._id">{{ user.email }}</td>
+            <td *ngIf="editingUserId === user._id">
+              <input class="input-modern" [(ngModel)]="editModel.email" aria-label="Editar correo del usuario" />
+            </td>
+
+            <td *ngIf="editingUserId !== user._id">
+              <span class="role-badge" [ngClass]="user.role === 'admin' ? 'admin' : 'user'">
+                {{ user.role }}
+              </span>
+            </td>
+            <td *ngIf="editingUserId === user._id">
+              <select class="input-modern" [(ngModel)]="editModel.role" aria-label="Editar rol del usuario">
+                <option value="user">user</option>
+                <option value="admin">admin</option>
+              </select>
+            </td>
+
+            <td class="actions-col">
+              <ng-container *ngIf="editingUserId !== user._id; else editActions">
+                <button class="btn-secondary" type="button" (click)="startEdit(user)">Editar</button>
+                <button
+                  class="btn-danger"
+                  type="button"
+                  *ngIf="user.role !== 'admin'"
+                  (click)="deleteUser(user._id)">
+                  Eliminar
+                </button>
+              </ng-container>
+              <ng-template #editActions>
+                <button class="btn-primary btn-compact" type="button" (click)="saveEdit(user._id)">Guardar</button>
+                <button class="btn-secondary btn-compact" type="button" (click)="cancelEdit()">Cancelar</button>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

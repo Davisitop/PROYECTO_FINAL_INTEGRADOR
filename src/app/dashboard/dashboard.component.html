@@ -1,0 +1,102 @@
+<section class="dashboard-wrap w-full">
+  <div class="hero-row animate-fade-up">
+    <div>
+      <h2 class="hero-title">Sistema de Riego Contextual</h2>
+      <p class="hero-sub">
+        Monitoreo en tiempo real con decision inteligente basada en perfil de planta, clima y estado operativo.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel-card mt-6">
+    <h3 class="panel-title">Modo de Operacion</h3>
+    <div class="segmented-control mt-4">
+      <button
+        type="button"
+        [class.active]="systemMode === 'AUTO'"
+        (click)="onSystemModeChange('AUTO')">
+        Automatico
+      </button>
+      <button
+        type="button"
+        [class.active]="systemMode === 'OFF'"
+        (click)="onSystemModeChange('OFF')">
+        Desactivado
+      </button>
+    </div>
+    <p class="section-help" *ngIf="systemMode === 'OFF'">
+      Sensores activos en monitoreo. Riego automatico deshabilitado.
+    </p>
+  </div>
+
+  <div class="panel-card mt-6">
+    <h3 class="panel-title">Indicadores Principales</h3>
+    <div class="gauges-grid mt-4">
+      <app-gauge
+        *ngFor="let gauge of gaugeModels"
+        [label]="gauge.label"
+        [value]="gauge.value"
+        [unit]="gauge.unit"
+        [min]="gauge.min"
+        [max]="gauge.max"
+        [statusText]="gauge.statusText"
+        [tone]="gauge.tone">
+      </app-gauge>
+    </div>
+  </div>
+
+  <div class="panel-card mt-6">
+    <h3 class="panel-title">Estados del Sistema</h3>
+    <div class="status-grid mt-4">
+      <article class="status-card" [ngClass]="'tone-' + card.tone" *ngFor="let card of statusCards">
+        <div class="status-icon">
+          <img *ngIf="isIconAsset(card.icon); else textIcon" [src]="card.icon" [alt]="card.title" />
+          <ng-template #textIcon>{{ card.icon }}</ng-template>
+        </div>
+        <div class="status-title">{{ card.title }}</div>
+        <div class="status-value">{{ card.value }}</div>
+        <div class="status-detail">{{ card.detail }}</div>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel-card mt-6 decision-card" [ngClass]="'tone-' + decision.severity">
+    <h3 class="panel-title">Decision Actual del Sistema</h3>
+    <p class="decision-text">{{ decision.reason }}</p>
+    <p class="section-help" *ngIf="backendDecisionReason">Auditoria backend: {{ backendDecisionReason }}</p>
+  </div>
+
+  <div class="panel-card mt-6">
+    <h3 class="panel-title">Iluminacion del Sistema</h3>
+    <div class="led-grid mt-4">
+      <button type="button" [class.active]="ledMode === 'ECO'" (click)="onLedModeChange('ECO')">
+        Modo ecologico
+      </button>
+      <button type="button" [class.active]="ledMode === 'STATUS'" (click)="onLedModeChange('STATUS')">
+        LED indicador
+      </button>
+      <button type="button" [class.active]="ledMode === 'SCHEDULED'" (click)="onLedModeChange('SCHEDULED')">
+        LED programado
+      </button>
+      <button type="button" [class.active]="ledMode === 'MANUAL'" (click)="onLedModeChange('MANUAL')">
+        LED manual
+      </button>
+    </div>
+    <p class="section-help">
+      Potencia reportada: <strong>{{ sensorReadings.powerLedLevel }}%</strong>
+    </p>
+    <div class="led-help-grid">
+      <div><strong>Modo ecologico:</strong> LED apagado para ahorrar energia.</div>
+      <div><strong>LED indicador:</strong> cambia segun estado del sistema.</div>
+      <div><strong>LED programado:</strong> se activa por horarios definidos.</div>
+      <div><strong>LED manual:</strong> control directo por el usuario.</div>
+    </div>
+  </div>
+
+  <div class="panel-card mt-6">
+    <h3 class="panel-title">Analisis Historico</h3>
+    <div class="chart-wrap mt-4">
+      <canvas id="sensorChart"></canvas>
+    </div>
+  </div>
+</section>

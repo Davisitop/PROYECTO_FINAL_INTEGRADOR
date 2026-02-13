@@ -1,0 +1,44 @@
+.gauge-card {
+  width: 220px;
+  min-height: 220px;
+  border-radius: 18px;
+  border: 1px solid #ddeee2;
+  background: #ffffff;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 24px rgba(22, 101, 52, 0.08);
+}
+
+.gauge-head {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1d4d36;
+}
+
+.gauge-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.gauge-status {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #355d48;
+}
+
+.tone-optimal {
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf6 100%);
+}
+
+.tone-warning {
+  border-color: #f1dfb8;
+  background: linear-gradient(180deg, #ffffff 0%, #fff9ed 100%);
+}
+
+.tone-critical {
+  border-color: #f1c9c9;
+  background: linear-gradient(180deg, #ffffff 0%, #fff3f3 100%);
+}

@@ -1,0 +1,78 @@
+<section class="admin-page animate-fade-up">
+  <div class="admin-header no-print glass-card">
+    <div>
+      <p class="overline">Exportacion ejecutiva</p>
+      <h2>Informes imprimibles (PDF)</h2>
+      <p class="subtitle">Genera reportes listos para presentar con filtros por usuario y rango de fechas.</p>
+    </div>
+    <div class="actions">
+      <button class="btn-secondary" type="button" (click)="load()">Actualizar</button>
+      <button class="btn-primary" type="button" (click)="print()">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+
+  <div class="filters no-print glass-card">
+    <div class="field">
+      <label for="pdf-user">Usuario</label>
+      <select id="pdf-user" class="input-modern" [(ngModel)]="selectedUserId">
+        <option value="">Todos</option>
+        <option *ngFor="let user of users" [value]="user._id">{{ user.username }} ({{ user.email }})</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pdf-from">Desde</label>
+      <input id="pdf-from" class="input-modern" type="date" [(ngModel)]="dateFrom" />
+    </div>
+    <div class="field">
+      <label for="pdf-to">Hasta</label>
+      <input id="pdf-to" class="input-modern" type="date" [(ngModel)]="dateTo" />
+    </div>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+  <div class="loading no-print" *ngIf="loading">Cargando informe...</div>
+
+  <article class="print-sheet glass-card" *ngIf="!loading">
+    <header class="sheet-head">
+      <h3>Informe global ECO RIEGO</h3>
+      <p>
+        Fecha de generacion:
+        {{
+          (summary?.latestEvents?.[0]?.timestamp || summary?.latestReports?.[0]?.timestamp || '')
+            | date: 'dd/MM/yyyy HH:mm'
+        }}
+      </p>
+    </header>
+
+    <section class="totals" *ngIf="summary">
+      <div><strong>Usuarios:</strong> {{ summary.totals.users }}</div>
+      <div><strong>Reportes:</strong> {{ summary.totals.reports }}</div>
+      <div><strong>Eventos:</strong> {{ summary.totals.events }}</div>
+    </section>
+
+    <div class="table-wrap" *ngIf="reports.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Config</th>
+            <th>Temp</th>
+            <th>Suelo</th>
+            <th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let report of reports">
+            <td>{{ report.timestamp | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ report.userId.username }} ({{ report.userId.email }})</td>
+            <td>{{ report.configName }}</td>
+            <td>{{ report.temperatura }} C</td>
+            <td>{{ report.humedad }} %</td>
+            <td>{{ report.notes || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

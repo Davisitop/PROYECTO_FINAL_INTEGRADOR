@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bomba apagada">
+  <circle cx="32" cy="32" r="30" fill="#f8fafc"/>
+  <rect x="15" y="26" width="24" height="20" rx="5" fill="#64748b"/>
+  <path d="M39 30h7a6 6 0 0 1 6 6v8" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M19 49h26" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M46 20l8 8M54 20l-8 8" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+</svg>
